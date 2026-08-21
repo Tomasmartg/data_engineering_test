@@ -1,0 +1,96 @@
+CustomerID,Name,Email,Country
+1,"AV Stores, Co.",av.stores.co@example.com,UK
+2,Alpha Cognac,alpha.cognac@example.com,France
+3,Amica Models & Co.,amica.models.co@example.com,Italy
+4,"Anna's Decorations, Ltd",anna.s.decorations.ltd@example.com,Australia
+5,Atelier graphique,atelier.graphique@example.com,France
+6,"Australian Collectables, Ltd",australian.collectables.ltd@example.com,Australia
+7,"Australian Collectors, Co.",australian.collectors.co@example.com,Australia
+8,"Australian Gift Network, Co",australian.gift.network.co@example.com,Australia
+9,Auto Assoc. & Cie.,auto.assoc.cie@example.com,France
+10,Auto Canal Petit,auto.canal.petit@example.com,France
+11,Auto-Moto Classics Inc.,auto.moto.classics.inc@example.com,USA
+12,Baane Mini Imports,baane.mini.imports@example.com,Norway
+13,"Bavarian Collectables Imports, Co.",bavarian.collectables.imports.co@example.com,Germany
+14,"Blauer See Auto, Co.",blauer.see.auto.co@example.com,Germany
+15,Boards & Toys Co.,boards.toys.co@example.com,USA
+16,CAF Imports,caf.imports@example.com,Spain
+17,Cambridge Collectables Co.,cambridge.collectables.co@example.com,USA
+18,Canadian Gift Exchange Network,canadian.gift.exchange.network@example.com,Canada
+19,"Classic Gift Ideas, Inc",classic.gift.ideas.inc@example.com,USA
+20,Classic Legends Inc.,classic.legends.inc@example.com,USA
+21,"Clover Collections, Co.",clover.collections.co@example.com,Ireland
+22,Collectable Mini Designs Co.,collectable.mini.designs.co@example.com,USA
+23,Collectables For Less Inc.,collectables.for.less.inc@example.com,USA
+24,Corporate Gift Ideas Co.,corporate.gift.ideas.co@example.com,USA
+25,"Corrida Auto Replicas, Ltd",corrida.auto.replicas.ltd@example.com,Spain
+26,Cruz & Sons Co.,cruz.sons.co@example.com,Philippines
+27,Daedalus Designs Imports,daedalus.designs.imports@example.com,France
+28,Danish Wholesale Imports,danish.wholesale.imports@example.com,Denmark
+29,Diecast Classics Inc.,diecast.classics.inc@example.com,USA
+30,Diecast Collectables,diecast.collectables@example.com,USA
+31,"Double Decker Gift Stores, Ltd",double.decker.gift.stores.ltd@example.com,UK
+32,"Dragon Souveniers, Ltd.",dragon.souveniers.ltd@example.com,Singapore
+33,Enaco Distributors,enaco.distributors@example.com,Spain
+34,Euro Shopping Channel,euro.shopping.channel@example.com,Spain
+35,FunGiftIdeas.com,fungiftideas.com@example.com,USA
+36,Gift Depot Inc.,gift.depot.inc@example.com,USA
+37,Gift Ideas Corp.,gift.ideas.corp@example.com,USA
+38,Gifts4AllAges.com,gifts4allages.com@example.com,USA
+39,Handji Gifts& Co,handji.gifts.co@example.com,Singapore
+40,Heintze Collectables,heintze.collectables@example.com,Denmark
+41,Herkku Gifts,herkku.gifts@example.com,Norway
+42,"Iberia Gift Imports, Corp.",iberia.gift.imports.corp@example.com,Spain
+43,L'ordine Souveniers,l.ordine.souveniers@example.com,Italy
+44,"La Corne D'abondance, Co.",la.corne.d.abondance.co@example.com,France
+45,La Rochelle Gifts,la.rochelle.gifts@example.com,France
+46,Land of Toys Inc.,land.of.toys.inc@example.com,USA
+47,Lyon Souveniers,lyon.souveniers@example.com,France
+48,Marseille Mini Autos,marseille.mini.autos@example.com,France
+49,Marta's Replicas Co.,marta.s.replicas.co@example.com,USA
+50,"Men 'R' US Retailers, Ltd.",men.r.us.retailers.ltd@example.com,USA
+51,Microscale Inc.,microscale.inc@example.com,USA
+52,Mini Auto Werke,mini.auto.werke@example.com,Austria
+53,Mini Caravy,mini.caravy@example.com,France
+54,Mini Classics,mini.classics@example.com,USA
+55,Mini Creations Ltd.,mini.creations.ltd@example.com,USA
+56,Mini Gifts Distributors Ltd.,mini.gifts.distributors.ltd@example.com,USA
+57,Mini Wheels Co.,mini.wheels.co@example.com,USA
+58,Motor Mint Distributors Inc.,motor.mint.distributors.inc@example.com,USA
+59,Muscle Machine Inc,muscle.machine.inc@example.com,USA
+60,"Norway Gifts By Mail, Co.",norway.gifts.by.mail.co@example.com,Norway
+61,Online Diecast Creations Co.,online.diecast.creations.co@example.com,USA
+62,Online Mini Collectables,online.mini.collectables@example.com,USA
+63,Osaka Souveniers Co.,osaka.souveniers.co@example.com,Japan
+64,"Oulu Toy Supplies, Inc.",oulu.toy.supplies.inc@example.com,Finland
+65,Petit Auto,petit.auto@example.com,Belgium
+66,Quebec Home Shopping Network,quebec.home.shopping.network@example.com,Canada
+67,Reims Collectables,reims.collectables@example.com,France
+68,Rovelli Gifts,rovelli.gifts@example.com,Italy
+69,"Royal Canadian Collectables, Ltd.",royal.canadian.collectables.ltd@example.com,Canada
+70,Royale Belge,royale.belge@example.com,Belgium
+71,Salzburg Collectables,salzburg.collectables@example.com,Austria
+72,"Saveley & Henriot, Co.",saveley.henriot.co@example.com,France
+73,Scandinavian Gift Ideas,scandinavian.gift.ideas@example.com,Sweden
+74,Signal Collectibles Ltd.,signal.collectibles.ltd@example.com,USA
+75,Signal Gift Stores,signal.gift.stores@example.com,USA
+76,Souveniers And Things Co.,souveniers.and.things.co@example.com,Australia
+77,"Stylish Desk Decors, Co.",stylish.desk.decors.co@example.com,UK
+78,Suominen Souveniers,suominen.souveniers@example.com,Finland
+79,Super Scale Inc.,super.scale.inc@example.com,USA
+80,Technics Stores Inc.,technics.stores.inc@example.com,USA
+81,Tekni Collectables Inc.,tekni.collectables.inc@example.com,USA
+82,The Sharp Gifts Warehouse,the.sharp.gifts.warehouse@example.com,USA
+83,"Tokyo Collectables, Ltd",tokyo.collectables.ltd@example.com,Japan
+84,"Toms Spezialitten, Ltd",toms.spezialitten.ltd@example.com,Germany
+85,"Toys of Finland, Co.",toys.of.finland.co@example.com,Finland
+86,Toys4GrownUps.com,toys4grownups.com@example.com,USA
+87,"UK Collectables, Ltd.",uk.collectables.ltd@example.com,UK
+88,"Vida Sport, Ltd",vida.sport.ltd@example.com,Switzerland
+89,Vitachrome Inc.,vitachrome.inc@example.com,USA
+90,"Volvo Model Replicas, Co",volvo.model.replicas.co@example.com,Sweden
+91,West Coast Collectables Co.,west.coast.collectables.co@example.com,USA
+92,giftsbymail.co.uk,giftsbymail.co.uk@example.com,UK
+9001,,no.name@example.com,France
+9002,Freedonia Imports,fi@example.com,Freedonia
+1,Duplicate Key Co,dup@example.com,USA

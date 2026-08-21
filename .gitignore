@@ -1,0 +1,21 @@
+.venv/
+dbt_sales/target/
+dbt_sales/logs/
+dbt_sales/dbt_packages/
+internal_doc/
+
+# Terraform: provider binaries and state. State contains sensitive values.
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+dbt_sales/.user.yml
+
+# Per-run pipeline logs.
+orchestration/logs/
+data/sales_data_sample.csv
+
+# Python bytecode.
+__pycache__/
+*.pyc

@@ -1,0 +1,81 @@
+---
+config:
+  flowchart:
+    wrappingWidth: 340
+    nodeSpacing: 45
+    rankSpacing: 50
+---
+%% One vertical spine: BigQuery -> GCS -> stage -> RAW -> STAGING -> ANALYTICS.
+%% The tasks used to hang off the side with dotted edges back into the spine,
+%% which is what tangled the layout. They are a side panel now, tied to the spine
+%% by the (1) and (2) markers on the edges they drive, so nothing crosses.
+
+flowchart TB
+
+  subgraph GCP["GOOGLE CLOUD --- project dataviz-506201 --- us-east4"]
+    direction TB
+    BQ["<b>BigQuery</b><br/>sales - customers - products<br/>~50 GB - ~200M rows - +5M rows/month<br/><i>source of truth until cutover</i>"]
+    GCS["<b>Cloud Storage</b><br/>gs://...-sales-landing/sales/<br/>regional us-east4 - not multi-region<br/><i>files keep landing: sales_2026-08-21.csv, ...</i>"]
+    BQ -->|"EXPORT DATA<br/>CSV - no compute between"| GCS
+  end
+
+  GCS ==>|"STORAGE INTEGRATION GCS_SALES_INT<br/>service account -> roles/storage.objectViewer<br/><b>pull, not push - no key stored</b>"| STAGE
+
+  subgraph SF["SNOWFLAKE --- account on GCP_US_EAST4 --- database SALES_DW"]
+    direction TB
+
+    STAGE["<b>@SALES_DW.RAW.GCS_SALES_STAGE</b><br/>external stage - holds no credential"]
+    RAW["<b>RAW</b><br/>RAW_CUSTOMERS - RAW_PRODUCTS - RAW_SALES<br/>every column VARCHAR - nothing rejected at load<br/>+ _FILENAME - _FILE_ROW_NUMBER - _LOADED_AT<br/><i>accumulates across arrivals - never truncated</i>"]
+    STG["<b>STAGING</b> - views<br/>STG_CUSTOMERS - STG_PRODUCTS - STG_SALES<br/>TRY_CAST - ISO alpha-3 country UDF - reject_reason<br/><i>typed, nothing dropped - newest delivery of a key wins</i>"]
+    AN["<b>ANALYTICS</b><br/>FACT_SALES 2,823 rows - 10,032,628.85<br/>DIM_CUSTOMERS 92 - DIM_PRODUCTS 109 - DIM_DATES 12,784<br/>SCD2_CUSTOMERS 92 - DATA_QUALITY_REJECTS 8<br/><i>retention 90 days - persist_docs writes COMMENTs</i>"]
+
+    STAGE -->|"<b>(1)</b> COPY INTO - PATTERN, no TRUNCATE<br/>load history per file, 64 days<br/>- only unseen files are read"| RAW
+    RAW -->|"dbt - views, so they see<br/>new rows the moment COPY commits"| STG
+    STG -->|"<b>(2)</b> dbt build - MERGE on unique_key<br/>tables updated in place, not replaced<br/>contracts + 23 tests fail the build on drift"| AN
+  end
+
+  AN -->|"role ANALYST - read-only, future grants"| BI["<b>CONSUMERS</b><br/>BI - analysts - downstream apps"]
+
+  BI ~~~ SCHED
+
+  subgraph SCHED["THE SCHEDULE --- Snowflake tasks, no external scheduler --- exactly one of these DAGs is ever resumed"]
+    direction LR
+
+    subgraph BOOT["BOOTSTRAP --- run once, by hand, then suspended"]
+      direction TB
+      B1["<b>TASK_LOAD_RAW</b><br/>CALL SP_LOAD_RAW_FROM_GCS<br/><i>TRUNCATE + COPY in one transaction</i>"]
+      B2["<b>TASK_RUN_DBT</b><br/>EXECUTE DBT PROJECT args='build --full-refresh'<br/><i>every mart CREATE OR REPLACE'd</i>"]
+      B1 -->|AFTER| B2
+    end
+
+    subgraph STEADY["STEADY STATE --- resumed after the bootstrap run --- CRON 0 3 * * * UTC"]
+      direction TB
+      S1["<b>TASK_LOAD_RAW_APPEND</b> &nbsp;<b>(1)</b><br/>CALL SP_LOAD_RAW_APPEND<br/><i>append only - retry x2, suspend after 3</i>"]
+      S2["<b>TASK_RUN_DBT_INCREMENTAL</b> &nbsp;<b>(2)</b><br/>EXECUTE DBT PROJECT args='build'<br/><i>marts MERGE in place</i>"]
+      S1 -->|AFTER| S2
+    end
+
+    BOOT -.->|"handover once RAW holds<br/>one full extract"| STEADY
+  end
+
+  V["<b>CUTOVER GATE</b><br/>row counts + HASH_AGG over business columns<br/>customers 95 - products 111 - sales 2826 - identical<br/>nulls - duplicate keys - revenue to the cent - zero orphans<br/>dbt tests ERROR = 0 -> <b>PASS</b>"]
+  AN -.-> V
+
+  classDef gcpNode  fill:#ffffff,stroke:#4285F4,stroke-width:2px,color:#0f172a
+  classDef sfNode   fill:#f0f9ff,stroke:#29B5E8,stroke-width:2px,color:#0f172a
+  classDef rawNode  fill:#fffbeb,stroke:#d97706,stroke-width:2px,color:#0f172a
+  classDef stgNode  fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,color:#0f172a
+  classDef anNode   fill:#ecfdf5,stroke:#047857,stroke-width:2px,color:#0f172a
+  classDef taskNode fill:#fafafa,stroke:#a1a1aa,stroke-width:1.5px,color:#18181b
+  classDef offNode  fill:#f4f4f5,stroke:#d4d4d8,stroke-width:1.5px,color:#71717a
+  classDef gateNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+
+  class BQ,GCS gcpNode
+  class STAGE sfNode
+  class RAW rawNode
+  class STG stgNode
+  class AN anNode
+  class BI taskNode
+  class B1,B2 offNode
+  class S1,S2 taskNode
+  class V gateNode

@@ -1,0 +1,29 @@
+name: sales_dw
+version: 1.0.0
+profile: sales_dw
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+
+models:
+  sales_dw:
+    staging:
+      +materialized: view
+      +schema: STAGING
+    marts:
+      +materialized: table
+      +schema: ANALYTICS
+      # dbt-snowflake defaults to transient tables: no Fail-safe, at most one
+      # day of Time Travel. Permanent tables keep the schema's 90-day window.
+      +transient: false
+      # Push the YAML descriptions into Snowflake as real COMMENTs, so the
+      # metadata is queryable from the warehouse.
+      +persist_docs:
+        relation: true
+        columns: true
+
+snapshots:
+  sales_dw:
+    +target_schema: ANALYTICS

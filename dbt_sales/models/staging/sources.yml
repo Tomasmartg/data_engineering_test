@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: raw
+    # Follows the target, not a literal: the audit build runs against a clone
+    # (SALES_DW_AUDIT) and must read that clone's RAW, so the rows it validates
+    # are byte-for-byte the rows the publish build will read.
+    database: "{{ target.database }}"
+    schema: RAW
+    description: >
+      Landing zone. Loaded by load_raw.sql straight from the staged CSVs, every
+      column VARCHAR, nothing cleaned. Treated as immutable: the pipeline reads
+      it and never writes to it, so any transformation can be replayed without
+      going back to the source files.
+    config:
+      meta:
+        owner: data-platform
+        contact: data-platform@example.com
+        domain: sales
+      # _loaded_at is stamped by COPY INTO, so freshness measures when the data
+      # landed, not when the pipeline last ran.
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
+    tables:
+      - name: raw_customers
+        description: One row per line of customers.csv, exactly as delivered.
+      - name: raw_products
+        description: One row per line of products.csv, exactly as delivered.
+      - name: raw_sales
+        description: One row per line of sales.csv, exactly as delivered.

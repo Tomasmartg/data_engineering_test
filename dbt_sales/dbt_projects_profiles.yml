@@ -1,0 +1,29 @@
+# Profile used when this project runs as a Snowflake DBT PROJECT object.
+#
+# No account, user or key: Snowflake executes the project under the identity of
+# the role running EXECUTE DBT PROJECT, so there is no credential to store.
+#
+# Snowflake prefers this file over profiles.yml when both are present, which is
+# what lets the same project run locally (key-pair auth) and in-warehouse.
+
+sales_dw:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      database: SALES_DW
+      schema: ANALYTICS
+      role: ACCOUNTADMIN
+      warehouse: COMPUTE_WH
+      threads: 4
+
+    # The audit target -- see profiles.yml for the rationale. Same absence of a
+    # credential: Snowflake runs the project as the invoking role, and the clone
+    # is owned by that role because the task that created it owns it.
+    audit:
+      type: snowflake
+      database: SALES_DW_AUDIT
+      schema: ANALYTICS
+      role: ACCOUNTADMIN
+      warehouse: COMPUTE_WH
+      threads: 4

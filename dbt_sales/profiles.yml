@@ -1,0 +1,44 @@
+# No credentials live in this file -- they are read from the environment, so the
+# repo carries no secret and each environment points at its own account, role and
+# warehouse.
+#
+#   export SNOWFLAKE_ACCOUNT=...
+#   export SNOWFLAKE_USER=...
+#   export SNOWFLAKE_PRIVATE_KEY_PATH=~/.snowflake/keys/snowflake_key.p8
+#
+# Key-pair auth rather than a password: the key never leaves the machine, and
+# rotating it does not touch this file.
+
+sales_dw:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ACCOUNTADMIN') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'SALES_DW') }}"
+      schema: ANALYTICS
+      threads: 4
+
+    # The audit target. Same code, same role, same warehouse -- only the database
+    # differs, and it is derived from the dev one rather than configured
+    # separately so the two can never drift onto different accounts.
+    #
+    # SALES_DW_AUDIT is a zero-copy clone of SALES_DW taken after the load, so it
+    # holds the same RAW *and* the same marts: an incremental MERGE here does
+    # exactly what it will do in production. dbt build against this target runs
+    # every model, every contract and all 23 tests without production being
+    # written at all. See orchestration/run_pipeline.sh.
+    audit:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ACCOUNTADMIN') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'SALES_DW') }}_AUDIT"
+      schema: ANALYTICS
+      threads: 4

@@ -1,0 +1,237 @@
+version: 2
+
+# The four dimensional tables carry an enforced contract: dbt emits the declared
+# column types and key constraints and refuses to build a model that no longer
+# matches, making the 2.1 DDL a build-time guarantee rather than a document.
+#
+# Snowflake enforces NOT NULL only -- PRIMARY KEY and FOREIGN KEY are metadata,
+# declared for the optimizer (join elimination) and for BI tools. The dbt tests
+# below are what actually enforces them.
+
+models:
+  - name: dim_customers
+    description: >
+      Customer dimension. Grain: one row per customer. Currently SCD Type 1
+      (overwrite); scd2_customers is the Type 2 history of the same entity.
+    config:
+      contract:
+        enforced: true
+      tags: ['dimension', 'pii']
+      meta:
+        owner: data-platform
+        contact: data-platform@example.com
+        domain: sales
+        sensitivity: pii
+        freshness_sla: 24h
+    columns:
+      - name: customer_id
+        description: Surrogate key assigned during preparation; the source carries no customer key.
+        data_type: number(38,0)
+        constraints:
+          - type: not_null
+          - type: primary_key
+        data_tests: [not_null, unique]
+      - name: name
+        description: Customer's registered trading name.
+        data_type: varchar(200)
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+      - name: email
+        description: Contact email. Synthesised for this exercise; treated as PII regardless.
+        data_type: varchar(320)
+        config:
+          meta:
+            sensitivity: pii
+            masking_policy: MASK_EMAIL
+      - name: country
+        description: Country of the customer as an ISO 3166-1 alpha-3 code, e.g. USA, GBR, FRA.
+        data_type: varchar(3)
+        config:
+          meta:
+            sensitivity: internal
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+
+  - name: dim_products
+    description: "Product dimension. Grain: one row per product."
+    config:
+      contract:
+        enforced: true
+      tags: ['dimension']
+      meta:
+        owner: data-platform
+        contact: data-platform@example.com
+        domain: sales
+        sensitivity: internal
+        freshness_sla: 24h
+    columns:
+      - name: product_id
+        description: Surrogate key assigned during preparation from the source product code.
+        data_type: number(38,0)
+        constraints:
+          - type: not_null
+          - type: primary_key
+        data_tests: [not_null, unique]
+      - name: product_name
+        description: Source product code, used as the product's display name.
+        data_type: varchar(200)
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+      - name: category
+        description: Product line the product belongs to.
+        data_type: varchar(100)
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Classic Cars
+                  - Motorcycles
+                  - Planes
+                  - Ships
+                  - Trains
+                  - Trucks and Buses
+                  - Vintage Cars
+      - name: price
+        description: >
+          Current list price (MSRP). Not usable to reconstruct historical
+          revenue -- fact_sales.amount is the record of what was actually charged.
+        data_type: number(12,2)
+        data_tests: [not_null]
+
+  - name: dim_dates
+    description: "Calendar dimension, generated not loaded. Grain: one row per calendar day."
+    config:
+      contract:
+        enforced: true
+      tags: ['dimension']
+      meta:
+        owner: data-platform
+        contact: data-platform@example.com
+        domain: sales
+        sensitivity: public
+        freshness_sla: none
+    columns:
+      - name: date_key
+        description: The calendar date, and the natural key of this dimension.
+        data_type: date
+        constraints:
+          - type: not_null
+          - type: primary_key
+        data_tests: [not_null, unique]
+      - name: year
+        description: Calendar year.
+        data_type: number(4,0)
+        constraints:
+          - type: not_null
+      - name: month
+        description: Calendar month, 1-12.
+        data_type: number(2,0)
+        constraints:
+          - type: not_null
+      - name: day
+        description: Day of month, 1-31.
+        data_type: number(2,0)
+        constraints:
+          - type: not_null
+
+  - name: fact_sales
+    description: >
+      Sales fact. Grain: one row per sales transaction. Only transactions whose
+      customer, product, and date all resolve are present; the rest are in
+      data_quality_rejects.
+    config:
+      contract:
+        enforced: true
+      tags: ['fact']
+      meta:
+        owner: data-platform
+        contact: data-platform@example.com
+        domain: sales
+        sensitivity: confidential
+        freshness_sla: 24h
+    columns:
+      - name: transaction_id
+        description: Natural key of the transaction, derived from order number and line number.
+        data_type: number(38,0)
+        constraints:
+          - type: not_null
+          - type: primary_key
+        data_tests: [not_null, unique]
+      - name: date_key
+        description: Date the transaction was placed.
+        data_type: date
+        constraints:
+          - type: not_null
+          - type: foreign_key
+            to: ref('dim_dates')
+            to_columns: [date_key]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_dates')
+                field: date_key
+      - name: customer_id
+        description: Customer who placed the transaction.
+        data_type: number(38,0)
+        constraints:
+          - type: not_null
+          - type: foreign_key
+            to: ref('dim_customers')
+            to_columns: [customer_id]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: product_id
+        description: Product sold.
+        data_type: number(38,0)
+        constraints:
+          - type: not_null
+          - type: foreign_key
+            to: ref('dim_products')
+            to_columns: [product_id]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: amount
+        description: Transacted amount in the reporting currency (USD).
+        data_type: number(18,2)
+        config:
+          meta:
+            sensitivity: confidential
+        constraints:
+          - type: not_null
+        data_tests: [not_null]
+
+  - name: data_quality_rejects
+    description: >
+      Quarantine. One row per source record that did not make it into the model,
+      with the file and line it came from and the reason it was refused.
+    config:
+      tags: ['operational']
+      meta:
+        owner: data-platform
+        contact: data-platform@example.com
+        domain: sales
+        sensitivity: internal
+        freshness_sla: 24h
+    columns:
+      - name: source_file
+        description: Which source file the rejected record came from.
+        data_tests: [not_null]
+      - name: _row_number
+        description: Line within the source file, for tracing back to the delivered CSV.
+      - name: record_key
+        description: The record's key, or "(invalid)" when the key itself was unparseable.
+      - name: reject_reason
+        description: Why the record was refused.
+        data_tests: [not_null]
